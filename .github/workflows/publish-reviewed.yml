@@ -1,6 +1,6 @@
-name: Publish reviewed v1.0.1 release
+name: Publish reviewed v1.1.0 release
 
-# Run only on the initial addition of this file to the reviewed source commit.
+# Run only when this workflow is updated directly after the reviewed source commit.
 # Subsequent pushes cannot implicitly publish a new release.
 'on':
   push:
@@ -11,14 +11,14 @@ permissions: {}
 
 jobs:
   release:
-    if: github.repository == 'BenJaminL11-AU/BenjiLabs-ToolStats' && github.event.before == '80d2abcc4939c47e906f430a2a38738b25ddca37'
+    if: github.repository == 'BenJaminL11-AU/BenjiLabs-ToolStats' && github.event.before == '9596a9ada0af2be661cf1e9abbc7678f0f8e6cb8'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
     env:
-      SOURCE_COMMIT: '80d2abcc4939c47e906f430a2a38738b25ddca37'
-      ASSET: 'BenjiLabs-ToolStats-1.0.1.jar'
+      SOURCE_COMMIT: '9596a9ada0af2be661cf1e9abbc7678f0f8e6cb8'
+      ASSET: 'BenjiLabs-ToolStats-1.1.0.jar'
     steps:
       - name: Check out the reviewed public source
         run: |
@@ -31,29 +31,26 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_25_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           ./gradlew --no-daemon clean build
-          echo "c4893a6c2759d0ef7bc6f43012e0c1aaf6e3620c418b3e36f9eaf6070f57e75b  build/libs/$ASSET" | sha256sum -c -
+          echo "c5602e04a3cde2e69a4b07563e844eff9e922435710fd756ea8adbc53f3d9c62  build/libs/$ASSET" | sha256sum -c -
       - name: Publish the verified JAR and release notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/release.md" <<'NOTES'
-          Hover over a tool to see who made it and how much durability remains. Use `/toolstats` to inspect your main hand or `/toolstats offhand` for your other hand.
+          Each tool now shows **Blocks mined** under the crafter and durability. The same total appears in `/toolstats` and `/toolstats offhand`.
 
-          ## Features
+          ## How counting works
 
-          - Keep the original crafter's name through repairs and smithing upgrades. Tools with no recorded creator show Unknown.
-          - Hear a private ding at 20, 10, 5 and 1 durability remaining. Set `warning-thresholds` to choose your own levels. A hit crossing several levels sounds once.
-          - See remaining durability above the hotbar. Use `/toolstats warnings` to check the current alert settings.
-          - New installs check GitHub every six hours. Operators receive a link on join when a newer release is available. The plugin never installs updates automatically.
+          - Each uncancelled Survival or Adventure block break reported by Paper counts once for the main-hand tool, even when Unbreaking prevents wear.
+          - The total follows the tool through trades, repairs, Mending and smithing upgrades. Combining tools keeps the base tool's history.
+          - Damage alone, cancelled breaks and Creative mode do not count. Plugins that simulate or skip block break events can affect totals.
 
-          ## Installation
+          ## Upgrade
 
-          Use Paper 26.4 with Java 25. Stop Paper, remove any older ToolStats JAR, put `BenjiLabs-ToolStats-1.0.1.jar` in `plugins/` and start the server.
+          Stop Paper, replace your old ToolStats JAR with `BenjiLabs-ToolStats-1.1.0.jar` in `plugins/` and restart. No configuration changes are needed. **Existing tools start at zero** because older versions did not track blocks. Tools in player inventories refresh on join. Select or inspect an older tool from storage to refresh its tooltip.
 
-          **Upgrading from v1.0.0** — Existing settings are preserved. To enable update checks, set `updates.enabled` to `true` in `plugins/BenjiLabs-ToolStats/config.yml` and run `/toolstats reload`. Use `/toolstats version` to check the result. See the [README](https://github.com/BenJaminL11-AU/BenjiLabs-ToolStats#readme) for settings and permissions.
+          Built for Paper 26.4 and Java 25. Automated tests used simulated server services. See the [README](https://github.com/BenJaminL11-AU/BenjiLabs-ToolStats#readme) for usage and compatibility.
 
-          Built against Paper API 26.4 build 64 alpha. Automated checks used simulated interactions and server services. Test with your own plugins on a staging server before deployment.
-
-          **SHA-256** `c4893a6c2759d0ef7bc6f43012e0c1aaf6e3620c418b3e36f9eaf6070f57e75b`
+          **SHA-256** `c5602e04a3cde2e69a4b07563e844eff9e922435710fd756ea8adbc53f3d9c62`
           NOTES
-          gh release create v1.0.1 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-ToolStats v1.0.1" --notes-file "$RUNNER_TEMP/release.md" --latest
+          gh release create v1.1.0 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-ToolStats v1.1.0" --notes-file "$RUNNER_TEMP/release.md" --latest
