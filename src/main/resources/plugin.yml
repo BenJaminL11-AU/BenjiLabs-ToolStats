@@ -1,9 +1,9 @@
 name: BenjiLabs-ToolStats
-version: '1.0.1'
+version: '1.1.0'
 main: xyz.benjilabs.toolstats.ToolStatsPlugin
 api-version: '26.4'
 author: BenjiLabs
-description: See who crafted a tool, track its durability and hear a warning before it breaks.
+description: Track each tool’s maker, durability and blocks mined, with low-durability warnings.
 commands:
   toolstats:
     aliases: [tstats]
