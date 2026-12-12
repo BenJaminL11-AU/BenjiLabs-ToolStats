@@ -1,6 +1,6 @@
 name: Publish reviewed v1.1.0 release
 
-# Run only when this workflow is updated directly after the reviewed source commit.
+# Run only when this workflow is updated for this release.
 # Subsequent pushes cannot implicitly publish a new release.
 'on':
   push:
@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   release:
-    if: github.repository == 'BenJaminL11-AU/BenjiLabs-ToolStats' && github.event.before == '9596a9ada0af2be661cf1e9abbc7678f0f8e6cb8'
+    if: github.repository == 'BenJaminL11-AU/BenjiLabs-ToolStats' && github.event.before == 'b25a60e8a59a259ef08237645a104e9a06e1dcc7'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -24,8 +24,10 @@ jobs:
         run: |
           git init -q
           git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SOURCE_COMMIT"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git diff --exit-code "$SOURCE_COMMIT" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish-reviewed.yml'
+          git checkout --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build and run all checks on Java 25
         run: |
           export JAVA_HOME="$JAVA_HOME_25_X64"
@@ -53,4 +55,4 @@ jobs:
 
           **SHA-256** `c5602e04a3cde2e69a4b07563e844eff9e922435710fd756ea8adbc53f3d9c62`
           NOTES
-          gh release create v1.1.0 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-ToolStats v1.1.0" --notes-file "$RUNNER_TEMP/release.md" --latest
+          gh release create v1.1.0 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "BenjiLabs-ToolStats v1.1.0" --notes-file "$RUNNER_TEMP/release.md" --latest
