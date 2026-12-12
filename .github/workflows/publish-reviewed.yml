@@ -1,0 +1,59 @@
+name: Publish reviewed v1.0.1 release
+
+# Run only on the initial addition of this file to the reviewed source commit.
+# Subsequent pushes cannot implicitly publish a new release.
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-reviewed.yml']
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'BenJaminL11-AU/BenjiLabs-ToolStats' && github.event.before == '80d2abcc4939c47e906f430a2a38738b25ddca37'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      SOURCE_COMMIT: '80d2abcc4939c47e906f430a2a38738b25ddca37'
+      ASSET: 'BenjiLabs-ToolStats-1.0.1.jar'
+    steps:
+      - name: Check out the reviewed public source
+        run: |
+          git init -q
+          git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SOURCE_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - name: Build and run all checks on Java 25
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          ./gradlew --no-daemon clean build
+          echo "c4893a6c2759d0ef7bc6f43012e0c1aaf6e3620c418b3e36f9eaf6070f57e75b  build/libs/$ASSET" | sha256sum -c -
+      - name: Publish the verified JAR and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          Hover over a tool to see who made it and how much durability remains. Use `/toolstats` to inspect your main hand or `/toolstats offhand` for your other hand.
+
+          ## Features
+
+          - Keep the original crafter's name through repairs and smithing upgrades. Tools with no recorded creator show Unknown.
+          - Hear a private ding at 20, 10, 5 and 1 durability remaining. Set `warning-thresholds` to choose your own levels. A hit crossing several levels sounds once.
+          - See remaining durability above the hotbar. Use `/toolstats warnings` to check the current alert settings.
+          - New installs check GitHub every six hours. Operators receive a link on join when a newer release is available. The plugin never installs updates automatically.
+
+          ## Installation
+
+          Use Paper 26.4 with Java 25. Stop Paper, remove any older ToolStats JAR, put `BenjiLabs-ToolStats-1.0.1.jar` in `plugins/` and start the server.
+
+          **Upgrading from v1.0.0** — Existing settings are preserved. To enable update checks, set `updates.enabled` to `true` in `plugins/BenjiLabs-ToolStats/config.yml` and run `/toolstats reload`. Use `/toolstats version` to check the result. See the [README](https://github.com/BenJaminL11-AU/BenjiLabs-ToolStats#readme) for settings and permissions.
+
+          Built against Paper API 26.4 build 64 alpha. Automated checks used simulated interactions and server services. Test with your own plugins on a staging server before deployment.
+
+          **SHA-256** `c4893a6c2759d0ef7bc6f43012e0c1aaf6e3620c418b3e36f9eaf6070f57e75b`
+          NOTES
+          gh release create v1.0.1 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-ToolStats v1.0.1" --notes-file "$RUNNER_TEMP/release.md" --latest
