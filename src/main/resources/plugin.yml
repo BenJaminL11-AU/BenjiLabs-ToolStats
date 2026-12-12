@@ -1,0 +1,18 @@
+name: BenjiLabs-ToolStats
+version: '1.0.1'
+main: xyz.benjilabs.toolstats.ToolStatsPlugin
+api-version: '26.4'
+author: BenjiLabs
+description: See who crafted a tool, track its durability and hear a warning before it breaks.
+commands:
+  toolstats:
+    aliases: [tstats]
+    description: Inspect your held tool or view warning settings.
+    usage: /toolstats [offhand|warnings|version|reload]
+permissions:
+  toolstats.reload:
+    description: Reload ToolStats settings.
+    default: op
+  toolstats.update-notify:
+    description: Show a notice on join when a newer release is available.
+    default: op

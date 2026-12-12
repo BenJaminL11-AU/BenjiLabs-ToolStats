@@ -1,0 +1,16 @@
+# Each number is a remaining durability value, not a percentage.
+# For one warning at 30 points, use [30]. For no warnings, use [].
+warning-thresholds: [20, 10, 5, 1]
+# Only the player using the tool hears this sound.
+warning-sound: true
+# Show the remaining durability above the hotbar while using a tool.
+# Low-durability warnings still appear when this is off.
+show-durability-on-use: true
+show-load-message: true
+
+# Check for new releases in the background. No automatic downloads.
+updates:
+  enabled: true
+  github-repository: 'BenJaminL11-AU/BenjiLabs-ToolStats'
+  check-interval-hours: 6
+  notify-on-join: true
